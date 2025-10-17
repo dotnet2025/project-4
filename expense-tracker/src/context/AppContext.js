@@ -1,7 +1,7 @@
 import React, { createContext, useReducer, useEffect } from 'react';
 import { v4 as uuidv4 } from 'uuid';
+import useLocalStorage from '../hooks/useLocalStorage';
 
-// 5. The reducer - this is used to update the state, based on the action
 export const AppReducer = (state, action) => {
 	switch (action.type) {
 		case 'ADD_EXPENSE':
@@ -23,6 +23,31 @@ export const AppReducer = (state, action) => {
 					expense.id === action.payload.id ? action.payload : expense
 				),
 			};
+		case 'ADD_CATEGORY':
+			return {
+				...state,
+				categories: [...state.categories, action.payload],
+			};
+		case 'DELETE_CATEGORY':
+			return {
+				...state,
+				categories: state.categories.filter(
+					(category) => category.id !== action.payload
+				),
+			};
+		case 'EDIT_CATEGORY':
+			return {
+				...state,
+				categories: state.categories.map((category) => {
+					if (category.id === action.payload.id) {
+						return {
+							...category,
+							name: action.payload.name,
+						};
+					}
+					return category;
+				}),
+			};
 		case 'SET_BUDGET':
 			return {
 				...state,
@@ -33,43 +58,47 @@ export const AppReducer = (state, action) => {
 				...state,
 				theme: state.theme === 'light' ? 'dark' : 'light',
 			};
-
 		default:
 			return state;
 	}
 };
 
-// 1. Sets the initial state when the app loads
 const initialState = {
 	budget: 3000,
 	expenses: [
-		{ id: uuidv4(), name: 'Shopping', cost: 50, date: '2023-01-15' },
-		{ id: uuidv4(), name: 'Holiday', cost: 300, date: '2023-01-20' },
-		{ id: uuidv4(), name: 'Transportation', cost: 70, date: '2023-02-10' },
-		{ id: uuidv4(), name: 'Fuel', cost: 40, date: '2023-02-25' },
-		{ id: uuidv4(), name: 'Child Care', cost: 500, date: '2023-03-01' },
+		{ id: uuidv4(), name: 'Shopping', cost: 50, date: '2023-01-15', categoryId: '1' },
+		{ id: uuidv4(), name: 'Holiday', cost: 300, date: '2023-01-20', categoryId: '2' },
+		{ id: uuidv4(), name: 'Transportation', cost: 70, date: '2023-02-10', categoryId: '3' },
+		{ id: uuidv4(), name: 'Fuel', cost: 40, date: '2023-02-25', categoryId: '4' },
+		{ id: uuidv4(), name: 'Child Care', cost: 500, date: '2023-03-01', categoryId: '5' },
+	],
+	categories: [
+		{ id: '1', name: 'Shopping' },
+		{ id: '2', name: 'Holiday' },
+		{ id: '3', name: 'Transportation' },
+		{ id: '4', name: 'Fuel' },
+		{ id: '5', name: 'Child Care' },
 	],
 	theme: 'light',
 };
 
-// 2. Creates the context this is the thing our components import and use to get the state
 export const AppContext = createContext();
 
-// 3. Provider component - wraps the components we want to give access to the state
-// Accepts the children, which are the nested(wrapped) components
 export const AppProvider = (props) => {
-	// 4. Sets up the app state. takes a reducer, and an initial state
-	const [state, dispatch] = useReducer(AppReducer, initialState);
+	const [state, dispatch] = useReducer(AppReducer, initialState, () => {
+        const localData = localStorage.getItem('expense-tracker-data');
+        return localData ? JSON.parse(localData) : initialState;
+    });
 
 	useEffect(() => {
-		localStorage.setItem('expenses', JSON.stringify(state.expenses));
-	}, [state.expenses]);
+		localStorage.setItem('expense-tracker-data', JSON.stringify(state));
+	}, [state]);
 
-	// 5. Returns our context. Pass in the values we want to expose
 	return (
 		<AppContext.Provider
 			value={{
 				expenses: state.expenses,
+				categories: state.categories,
 				budget: state.budget,
 				theme: state.theme,
 				dispatch,

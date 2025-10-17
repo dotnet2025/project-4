@@ -1,32 +1,42 @@
 import React, { useContext } from 'react';
 import 'tailwindcss/tailwind.css';
-import Header from './components/Header';
-import Dashboard from './components/Dashboard';
-import ExpenseList from './components/ExpenseList';
-import AddExpenseForm from './components/AddExpenseForm';
-import { AppContext } from './context/AppContext';
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import Layout from './components/Layout';
+import HomePage from './pages/HomePage';
+import DashboardPage from './pages/DashboardPage';
+import ExpensesPage from './pages/ExpensesPage';
+import CategoriesPage from './pages/CategoriesPage';
+import SettingsPage from './pages/SettingsPage';
+import NotFoundPage from './pages/NotFoundPage';
+import { AppProvider, AppContext } from './context/AppContext';
 
 const App = () => {
-    const { theme } = useContext(AppContext);
+  const { theme } = useContext(AppContext);
 
-    return (
-        <div className={`${theme === 'dark' ? 'dark' : ''}`}>
-            <div className='container mx-auto p-4 bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200 min-h-screen'>
-                <Header />
-                <div className='mt-8'>
-                    <Dashboard />
-                </div>
-                <div className='mt-8'>
-                    <h2 className='text-2xl font-semibold mb-4'>Add Expense</h2>
-                    <AddExpenseForm />
-                </div>
-                <div className='mt-8'>
-                    <h2 className='text-2xl font-semibold mb-4'>Expenses</h2>
-                    <ExpenseList />
-                </div>
-            </div>
-        </div>
-    );
+  return (
+    <div className={theme}>
+      <div className="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200 min-h-screen">
+        <Router>
+          <Routes>
+            <Route path="/" element={<Layout />}>
+              <Route index element={<HomePage />} />
+              <Route path="dashboard" element={<DashboardPage />} />
+              <Route path="expenses" element={<ExpensesPage />} />
+              <Route path="categories" element={<CategoriesPage />} />
+              <Route path="settings" element={<SettingsPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
+          </Routes>
+        </Router>
+      </div>
+    </div>
+  );
 };
 
-export default App;
+const AppWrapper = () => (
+  <AppProvider>
+    <App />
+  </AppProvider>
+);
+
+export default AppWrapper;

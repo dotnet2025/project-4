@@ -2,11 +2,11 @@ import React, { useContext, useState } from 'react';
 import { AppContext } from '../context/AppContext';
 
 const EditExpenseForm = ({ expense, handleClose }) => {
-	const { dispatch } = useContext(AppContext);
+	const { dispatch, categories } = useContext(AppContext);
 
 	const [name, setName] = useState(expense.name);
 	const [cost, setCost] = useState(expense.cost);
-	const [date, setDate] = useState(expense.date);
+	const [categoryId, setCategoryId] = useState(expense.categoryId);
 
 	const onSubmit = (event) => {
 		event.preventDefault();
@@ -15,7 +15,7 @@ const EditExpenseForm = ({ expense, handleClose }) => {
 			id: expense.id,
 			name: name,
 			cost: parseInt(cost),
-			date: date,
+			categoryId: categoryId,
 		};
 
 		dispatch({
@@ -43,30 +43,36 @@ const EditExpenseForm = ({ expense, handleClose }) => {
 										id='name'
 										value={name}
 										onChange={(event) => setName(event.target.value)}
-									/>
-								</div>
-								<div>
-									<label htmlFor='cost' className='block text-sm font-medium text-gray-700 dark:text-gray-300'>Cost</label>
-									<input
-										required='required'
-										type='number'
-										className='mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-200 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
-										id='cost'
-										value={cost}
-										onChange={(event) => setCost(event.target.value)}
-									/>
-								</div>
-								<div>
-									<label htmlFor='date' className='block text-sm font-medium text-gray-700 dark:text-gray-300'>Date</label>
-									<input
-										required='required'
-										type='date'
-										className='mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-200 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
-										id='date'
-										value={date}
-										onChange={(event) => setDate(event.target.value)}
-									/>
-								</div>
+					/>
+				</div>
+				<div>
+					<label htmlFor='cost' className='block text-sm font-medium text-gray-700 dark:text-gray-300'>Cost</label>
+					<input
+						required='required'
+						type='number'
+						className='mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-200 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
+						id='cost'
+						value={cost}
+						onChange={(event) => setCost(event.target.value)}
+					/>
+				</div>
+                <div className='col-span-1'>
+					<label htmlFor='category' className='block text-sm font-medium text-gray-700 dark:text-gray-300'>Category</label>
+					<select
+						required
+						className='mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-200 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
+						id='category'
+						value={categoryId}
+						onChange={(event) => setCategoryId(event.target.value)}
+					>
+						<option value=''>Select a category</option>
+						{categories.map((category) => (
+							<option key={category.id} value={category.id}>
+								{category.name}
+							</option>
+						))}
+					</select>
+				</div>
 							</div>
 							<div className='items-center px-4 py-3'>
 								<button
